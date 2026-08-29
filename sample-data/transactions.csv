@@ -1,0 +1,4 @@
+contract_id,channel,net_contract_value,collected_amount,collected_pct,contract_status,cancelled
+DEMO-C-001,Direct,5000000,750000,15,Active,false
+DEMO-C-002,Indirect,8000000,400000,5,Active,false
+DEMO-C-003,Direct,6000000,1800000,30,Cancelled,true

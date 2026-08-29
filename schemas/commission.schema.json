@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Commission",
+  "type": "object",
+  "required": ["commission_id", "source_id", "beneficiary_id", "rule_id", "calculated_amount"],
+  "properties": {
+    "commission_id": {"type": "string"},
+    "source_id": {"type": "string"},
+    "beneficiary_id": {"type": "string"},
+    "beneficiary_type": {"type": "string"},
+    "rule_id": {"type": "string"},
+    "basis_amount": {"type": "number"},
+    "commission_rate": {"type": ["number", "null"]},
+    "calculated_amount": {"type": "number"},
+    "eligibility_status": {"type": "string"},
+    "approval_status": {"type": "string"},
+    "payment_status": {"type": "string"}
+  },
+  "additionalProperties": true
+}

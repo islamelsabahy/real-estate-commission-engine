@@ -1,0 +1,4 @@
+rule_id,rule_name,beneficiary_type,basis_type,commission_rate,minimum_collection_pct,channel_scope,effective_from,status
+RULE-001,Demo Direct Sales,Salesperson,Net Contract,0.0125,10,Direct,2026-01-01,Active
+RULE-002,Demo Broker Scheme,Broker,Net Contract,0.025,10,Indirect,2026-01-01,Active
+RULE-003,Demo Team Bonus,Team,Collected,0.0025,25,Any,2026-01-01,Active

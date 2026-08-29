@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CommissionRule",
+  "type": "object",
+  "required": ["rule_id", "beneficiary_type", "basis_type", "effective_from", "status"],
+  "properties": {
+    "rule_id": {"type": "string"},
+    "rule_name": {"type": "string"},
+    "beneficiary_type": {"type": "string"},
+    "basis_type": {"type": "string"},
+    "commission_rate": {"type": ["number", "null"], "minimum": 0},
+    "fixed_amount": {"type": ["number", "null"], "minimum": 0},
+    "minimum_collection_pct": {"type": ["number", "null"], "minimum": 0, "maximum": 100},
+    "channel_scope": {"type": ["string", "null"]},
+    "effective_from": {"type": "string", "format": "date"},
+    "effective_to": {"type": ["string", "null"], "format": "date"},
+    "status": {"type": "string", "enum": ["Draft", "Active", "Retired"]}
+  },
+  "additionalProperties": true
+}
