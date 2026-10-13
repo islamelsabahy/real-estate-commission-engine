@@ -87,5 +87,5 @@ Commission Amount = Eligible Basis Amount × Approved Commission Rate
 
 ## Author
 
-Eng. Islam El Sherbiny  
+Eng. Islam El-Sherbiny  
 Real Estate Technology · ERP/Odoo · Digital Transformation · AI & Automation
