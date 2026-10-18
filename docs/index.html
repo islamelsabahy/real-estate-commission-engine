@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Commission Engine · محرك العمولات العقارية</title>
+<link rel="stylesheet" href="app/style.css">
+<style>textarea{font:12px/1.4 ui-monospace,Consolas,monospace;min-height:150px;direction:ltr;white-space:pre}.tabs{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}.tabs button.on{border-color:var(--gold);color:var(--gold)}
+.e-Eligible{color:var(--grn)}.e-Pending{color:var(--gold)}.e-Ineligible{color:var(--red)}.e-On{color:var(--amb)}</style>
+</head>
+<body>
+<header>
+  <div><h1 id="t_title"></h1><p class="sub" id="t_sub"></p></div>
+  <div class="row noprint"><button class="g" id="lang"></button><button class="g" id="csv"></button><button class="g" id="prn"></button></div>
+</header>
+<main>
+  <section class="card noprint">
+    <h2 id="t_data"></h2><p class="note" id="t_datan"></p>
+    <div class="tabs" id="tabs"></div>
+    <textarea id="ta" spellcheck="false"></textarea>
+    <div class="row" style="margin-top:8px;align-items:center"><input type="file" id="file" accept=".csv" style="max-width:320px"><button class="g" id="reset"></button><div class="f" style="max-width:200px"><label><span id="t_max"></span> <span id="q_max"></span></label><input type="number" id="maxrate" min="0" max="100" step="0.5"><span class="u">%</span></div></div>
+  </section>
+  <section class="card"><h2 id="t_res"></h2><div class="kpis" id="kpis"></div></section>
+  <section class="card"><h2 id="t_stmt"></h2><div class="tw"><table id="stmt"></table></div></section>
+  <section class="card"><h2 id="t_lines"></h2><p class="note" id="t_linesn"></p><div class="tw"><table id="lines"></table></div></section>
+  <div class="grid2">
+    <section class="card"><h2 id="t_ex"></h2><div class="tw"><table id="ex"></table></div></section>
+    <section class="card"><h2 id="t_adj"></h2><p class="note" id="t_adjn"></p><div class="tw"><table id="adj"></table></div></section>
+  </div>
+  <section class="card noprint" id="ai"></section>
+  <p class="note" id="t_disc" style="text-align:center"></p>
+</main>
+<footer>Islam El-Sherbiny · <a href="https://github.com/islamelsabahy/real-estate-commission-engine">GitHub</a></footer>
+<script src="app/kit.js"></script><script src="app/ai.js"></script><script src="app/commission.js"></script>
+<script>
+"use strict";
+var T={ar:{title:"محرك العمولات العقارية",sub:"قواعد عمولات السيلز والبروكرز والفريق بتتطبق آليًا: اختيار القاعدة الأدق، شروط الاستحقاق، الحساب، ومراجعة الدفتر الحالي لاكتشاف العمولات المكررة والمدفوعة قبل الاعتماد والمطلوب استردادها.",data:"البيانات",datan:"عدّل الجداول مباشرة (CSV) أو ارفع ملفاتك بنفس الأعمدة. البيانات الحالية وهمية ومصممة تبيّن كل حالة.",reset:"رجّع البيانات التجريبية",max:"أقصى نسبة مسموحة",res:"الملخص",stmt:"كشف حساب كل مستفيد",lines:"سطور الحساب",linesn:"كل سطر بيحفظ القاعدة المختارة ودرجة أولويتها، الأساس، النسبة، المبلغ، وكود الاستحقاق، زي ما الريبو بيطلب للمراجعة.",ex:"الاستثناءات",adj:"التسويات والاستردادات",adjn:"مفيش حذف لأي عمولة قديمة: كل تغيير بيتسجل كتسوية مرتبطة.",disc:"بيانات وهمية. القواعد والنسب للتوضيح فقط.",csv:"تصدير السطور CSV",prn:"طباعة / PDF",
+ tabs:{rules:"القواعد",transactions:"العقود",ledger:"دفتر العمولات الحالي"},
+ k:{eligible:"عمولات مستحقة",payable:"قابلة للصرف الآن",pending:"معلّقة على التحصيل",on_hold:"موقوفة للمراجعة",clawback:"مطلوب استرداده"},
+ cols:{c:"العقد",bt:"المستفيد",b:"الكود",r:"القاعدة",rk:"الأولوية",ba:"الأساس",rt:"النسبة",a:"المبلغ",e:"الاستحقاق",cd:"الكود",el:"مستحق",pe:"معلّق",oh:"موقوف",pd:"مدفوع",cb:"استرداد",pay:"للصرف",sev:"الخطورة",ex:"الاستثناء",ref:"المرجع",ty:"النوع",st:"الحالة",led:"سجل الدفتر"},
+ bt:{Salesperson:"سيلز",Broker:"بروكر",Team:"فريق"},el:{Eligible:"مستحق",Pending:"معلّق",Ineligible:"غير مستحق","On Hold":"موقوف"},
+ codes:{"ELG-001":"مستحق","ELG-002":"لم يصل لنسبة التحصيل","ELG-003":"العقد ملغي","ELG-004":"العقد غير نشط","ELG-005":"البروكر غير معتمد","ELG-006":"المستفيد غير نشط","ELG-007":"ناقص موافقة","ELG-008":"تعارض قواعد","ELG-009":"بيانات ناقصة"},
+ exs:{"EXC-001":"مفيش قاعدة مطابقة","EXC-002":"أكتر من قاعدة بنفس الأولوية","EXC-003":"نسبة غير صحيحة","EXC-004":"أساس الحساب ناقص","EXC-005":"المستفيد ناقص","EXC-006":"العقد اتلغى بعد اعتماد العمولة","EXC-007":"صرف قبل الاعتماد","EXC-008":"عمولة مكررة","EXC-009":"تعديل يدوي بدون موافقة"},
+ sev:{Critical:"حرج",High:"عالي",Medium:"متوسط"},adjt:{clawback:"استرداد",adjustment:"تسوية فرق"},adjs:{"Review Required":"محتاج مراجعة","Offset Pending":"خصم من الصرف القادم"},
+ hmax:"أي قاعدة نسبتها أعلى من كده بتعتبر خطأ (EXC-003)."},
+ en:{title:"Real estate commission engine",sub:"Salesperson, broker and team commission rules applied automatically: the most specific rule wins, eligibility checks, calculation, and reconciliation of the existing ledger to catch duplicates, payment before approval and clawbacks.",data:"Data",datan:"Edit the tables directly (CSV) or upload files with the same columns. The current data is fictional and designed to show every case.",reset:"Restore demo data",max:"Maximum allowed rate",res:"Summary",stmt:"Beneficiary statements",lines:"Calculation lines",linesn:"Every line stores the selected rule and its priority rank, basis, rate, amount and eligibility code, as this repo requires for audit.",ex:"Exceptions",adj:"Adjustments & clawbacks",adjn:"No original commission is deleted: every change is a linked adjustment record.",disc:"Fictional data. Rules and rates are illustrative.",csv:"Export lines CSV",prn:"Print / PDF",
+ tabs:{rules:"Rules",transactions:"Contracts",ledger:"Existing ledger"},
+ k:{eligible:"Eligible commission",payable:"Payable now",pending:"Pending collection",on_hold:"On hold",clawback:"To claw back"},
+ cols:{c:"Contract",bt:"Beneficiary",b:"ID",r:"Rule",rk:"Rank",ba:"Basis",rt:"Rate",a:"Amount",e:"Eligibility",cd:"Code",el:"Eligible",pe:"Pending",oh:"On hold",pd:"Paid",cb:"Clawback",pay:"Payable",sev:"Severity",ex:"Exception",ref:"Reference",ty:"Type",st:"State",led:"Ledger ID"},
+ bt:{Salesperson:"Salesperson",Broker:"Broker",Team:"Team"},el:{Eligible:"Eligible",Pending:"Pending",Ineligible:"Ineligible","On Hold":"On hold"},
+ codes:{"ELG-001":"Eligible","ELG-002":"Collection threshold not reached","ELG-003":"Contract cancelled","ELG-004":"Contract inactive","ELG-005":"Broker not approved","ELG-006":"Beneficiary inactive","ELG-007":"Required approval missing","ELG-008":"Rule conflict","ELG-009":"Data incomplete"},
+ exs:{"EXC-001":"No matching rule","EXC-002":"Multiple equal-priority rules","EXC-003":"Invalid rate","EXC-004":"Missing basis amount","EXC-005":"Beneficiary missing","EXC-006":"Contract cancelled after approval","EXC-007":"Payment before approval","EXC-008":"Duplicate commission","EXC-009":"Manual override without approval"},
+ sev:{Critical:"Critical",High:"High",Medium:"Medium"},adjt:{clawback:"Clawback",adjustment:"Recalculation difference"},adjs:{"Review Required":"Review required","Offset Pending":"Offset against next payment"},
+ hmax:"Any rule above this rate is treated as an error (EXC-003)."}};
+var $=function(i){return document.getElementById(i)},t=function(k){return T[Kit.lang][k]};
+var SRC={rules:Commission.DEMO.rules,transactions:Commission.DEMO.transactions,ledger:Commission.DEMO.ledger},TAB="rules",MAX=0.10,R=null;
+function M(x){return Kit.fmt(x)}
+function tabs(){$("tabs").innerHTML=Object.keys(SRC).map(function(k){return '<button class="g'+(k===TAB?" on":"")+'" data-tab="'+k+'">'+t("tabs")[k]+' ('+Commission.parseCSV(SRC[k]).length+')</button>'}).join("");$("ta").value=SRC[TAB]}
+function calc(){R=Commission.run({rules:Commission.parseCSV(SRC.rules),transactions:Commission.parseCSV(SRC.transactions),ledger:Commission.parseCSV(SRC.ledger)},{max_rate:MAX});var K=t("k"),tot=R.totals,C=t("cols");
+ $("kpis").innerHTML=[[K.eligible,M(tot.eligible),"ok"],[K.payable,M(tot.payable),""],[K.pending,M(tot.pending),"warn"],[K.on_hold,M(tot.on_hold),"warn"],[K.clawback,M(-tot.clawback),"bad"]].map(function(x){return '<div class="kpi"><span>'+x[0]+'</span><b class="'+x[2]+'" style="font-size:19px">'+x[1]+'</b></div>'}).join("");
+ $("stmt").innerHTML='<tr><th class="n">'+C.bt+'</th><th class="n">'+C.b+'</th><th>'+C.el+'</th><th>'+C.pd+'</th><th>'+C.cb+'</th><th>'+C.pay+'</th><th>'+C.pe+'</th><th>'+C.oh+'</th></tr>'+R.statements.map(function(s){return '<tr><td class="n">'+t("bt")[s.beneficiary_type]+'</td><td class="n">'+Kit.esc(s.beneficiary_id)+'</td><td>'+M(s.eligible)+'</td><td>'+M(s.already_paid)+'</td><td class="'+(s.clawback?"bad":"")+'">'+M(s.clawback)+'</td><td class="ok"><b>'+M(s.payable)+'</b></td><td>'+M(s.pending)+'</td><td>'+M(s.on_hold)+'</td></tr>'}).join("");
+ $("lines").innerHTML='<tr><th class="n">'+C.c+'</th><th class="n">'+C.bt+'</th><th class="n">'+C.r+'</th><th>'+C.rk+'</th><th>'+C.ba+'</th><th>'+C.rt+'</th><th>'+C.a+'</th><th class="n">'+C.e+'</th></tr>'+R.lines.map(function(l){return '<tr><td class="n">'+Kit.esc(l.contract_id)+'</td><td class="n">'+t("bt")[l.beneficiary_type]+' · '+Kit.esc(l.beneficiary_id)+'</td><td class="n">'+Kit.esc(l.rule_id||"—")+'</td><td>'+(l.rank||"—")+'</td><td>'+(l.basis===null?(l.basis_type?Kit.esc(l.basis_type):"—"):M(l.basis))+'</td><td>'+(l.rate===null?"—":(l.rate*100).toFixed(2)+"%")+'</td><td>'+M(l.amount)+'</td><td class="w e-'+l.eligibility.split(" ")[0]+'">'+t("el")[l.eligibility]+' <span class="note">'+l.code+' · '+t("codes")[l.code]+'</span></td></tr>'}).join("");
+ $("ex").innerHTML=R.exceptions.length?'<tr><th class="n">'+C.sev+'</th><th class="n">'+C.ex+'</th><th class="n">'+C.ref+'</th></tr>'+R.exceptions.map(function(e){return '<tr><td class="n '+(e.severity==="Critical"?"bad":"warn")+'">'+t("sev")[e.severity]+'</td><td class="w">'+e.code+' · '+t("exs")[e.code]+(e.note?' <span class="note">('+Kit.esc(e.note)+')</span>':'')+'</td><td class="n">'+Kit.esc(e.ref)+'</td></tr>'}).join(""):'<tr><td class="ok">✓</td></tr>';
+ $("adj").innerHTML=R.adjustments.length?'<tr><th class="n">'+C.ty+'</th><th class="n">'+C.led+'</th><th class="n">'+C.c+'</th><th>'+C.a+'</th><th class="n">'+C.st+'</th></tr>'+R.adjustments.map(function(a){return '<tr><td class="n">'+t("adjt")[a.type]+'</td><td class="n">'+Kit.esc(a.ledger_id)+'</td><td class="n">'+Kit.esc(a.contract_id)+'</td><td class="'+(a.amount<0?"bad":"ok")+'">'+M(a.amount)+'</td><td class="n">'+t("adjs")[a.state]+'</td></tr>'}).join(""):'<tr><td class="ok">✓</td></tr>';
+}
+function render(){Kit.setLang(Kit.lang);["title","sub","data","datan","reset","max","res","stmt","lines","linesn","ex","adj","adjn","disc","csv","prn"].forEach(function(k){var e=$("t_"+k)||$(k);if(e)e.textContent=t(k)});$("lang").textContent=Kit.lang==="ar"?"EN":"ع";$("q_max").innerHTML=Kit.q(t("hmax"));$("maxrate").value=MAX*100;tabs();calc();AI.render()}
+$("tabs").onclick=function(e){var k=e.target.dataset&&e.target.dataset.tab;if(k){TAB=k;tabs()}};
+$("ta").oninput=function(){SRC[TAB]=this.value;calc();var b=document.querySelector('[data-tab="'+TAB+'"]');if(b)b.textContent=t("tabs")[TAB]+" ("+Commission.parseCSV(SRC[TAB]).length+")"};
+$("file").onchange=function(){var f=this.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){SRC[TAB]=rd.result.replace(/^﻿/,"");tabs();calc()};rd.readAsText(f);this.value=""};
+$("reset").onclick=function(){SRC={rules:Commission.DEMO.rules,transactions:Commission.DEMO.transactions,ledger:Commission.DEMO.ledger};tabs();calc()};
+$("maxrate").oninput=function(){MAX=Math.max(0,+this.value||0)/100;calc()};
+$("lang").onclick=function(){Kit.lang=Kit.lang==="ar"?"en":"ar";render()};$("prn").onclick=function(){print()};
+$("csv").onclick=function(){var rows=[["contract_id","beneficiary_type","beneficiary_id","rule_id","rank","basis_type","basis","rate","amount","eligibility","code","ledger_id","calculation_version"]];R.lines.forEach(function(l){rows.push([l.contract_id,l.beneficiary_type,l.beneficiary_id,l.rule_id,l.rank||"",l.basis_type,l.basis===null?"":l.basis,l.rate===null?"":l.rate,l.amount,l.eligibility,l.code,l.ledger_id||"",l.version])});Kit.csv(rows,"commission-lines.csv")};
+var AI=AIPanel.mount($("ai"),{lang:function(){return Kit.lang},system:"You are the commercial finance controller of an Egyptian real-estate developer.",prompt:function(){var s=["Totals: "+JSON.stringify(R.totals),"Statements: "+R.statements.map(function(x){return x.beneficiary_type+" "+x.beneficiary_id+": eligible "+x.eligible+", paid "+x.already_paid+", clawback "+x.clawback+", payable "+x.payable+", pending "+x.pending}).join("; "),"Exceptions: "+R.exceptions.map(function(e){return e.code+" "+T.en.exs[e.code]+" ("+e.ref+")"}).join("; "),"Adjustments: "+R.adjustments.map(function(a){return a.type+" "+a.ledger_id+" "+a.amount}).join("; ")];s.push("Write the monthly commission approval memo: what to approve for payment, what to hold and why, the clawbacks to recover and how, and the control fixes for the exceptions (owner and deadline).");return s.join("\n")}});
+Kit.initTips();render();
+</script>
+</body>
+</html>
